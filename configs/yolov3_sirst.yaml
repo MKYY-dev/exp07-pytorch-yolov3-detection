@@ -1,0 +1,55 @@
+# YOLOv3 红外小目标检测模型（单类别适配版）
+# 基于 ultralytics/yolov3 官方结构，仅将类别数 nc 由 80 改为 1
+# Model 构造时也会用 data yaml 中的 nc 覆盖本字段，两处保持一致。
+# Model docs: https://docs.ultralytics.com/models/yolov3
+
+# Parameters
+nc: 1 # number of classes（红外小目标，单类别）
+depth_multiple: 1.0 # model depth multiple
+width_multiple: 1.0 # layer channel multiple
+anchors:
+  - [10, 13, 16, 30, 33, 23] # P3/8 small-object anchors
+  - [30, 61, 62, 45, 59, 119] # P4/16 medium-object anchors
+  - [116, 90, 156, 198, 373, 326] # P5/32 large-object anchors
+
+# darknet53 backbone
+backbone:
+  # [from, number, module, args]
+  [
+    [-1, 1, Conv, [32, 3, 1]], # 0
+    [-1, 1, Conv, [64, 3, 2]], # 1-P1/2
+    [-1, 1, Bottleneck, [64]],
+    [-1, 1, Conv, [128, 3, 2]], # 3-P2/4
+    [-1, 2, Bottleneck, [128]],
+    [-1, 1, Conv, [256, 3, 2]], # 5-P3/8
+    [-1, 8, Bottleneck, [256]],
+    [-1, 1, Conv, [512, 3, 2]], # 7-P4/16
+    [-1, 8, Bottleneck, [512]],
+    [-1, 1, Conv, [1024, 3, 2]], # 9-P5/32
+    [-1, 4, Bottleneck, [1024]], # 10
+  ]
+
+# YOLOv3 head
+head: [
+    [-1, 1, Bottleneck, [1024, False]],
+    [-1, 1, Conv, [512, 1, 1]],
+    [-1, 1, Conv, [1024, 3, 1]],
+    [-1, 1, Conv, [512, 1, 1]],
+    [-1, 1, Conv, [1024, 3, 1]], # 15 (P5/32-large)
+
+    [-2, 1, Conv, [256, 1, 1]],
+    [-1, 1, nn.Upsample, [None, 2, "nearest"]],
+    [[-1, 8], 1, Concat, [1]], # cat backbone P4
+    [-1, 1, Bottleneck, [512, False]],
+    [-1, 1, Bottleneck, [512, False]],
+    [-1, 1, Conv, [256, 1, 1]],
+    [-1, 1, Conv, [512, 3, 1]], # 22 (P4/16-medium)
+
+    [-2, 1, Conv, [128, 1, 1]],
+    [-1, 1, nn.Upsample, [None, 2, "nearest"]],
+    [[-1, 6], 1, Concat, [1]], # cat backbone P3
+    [-1, 1, Bottleneck, [256, False]],
+    [-1, 2, Bottleneck, [256, False]], # 27 (P3/8-small)
+
+    [[27, 22, 15], 1, Detect, [nc, anchors]], # Detect(P3, P4, P5)
+  ]

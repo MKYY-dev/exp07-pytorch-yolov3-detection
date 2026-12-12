@@ -1,0 +1,8 @@
+torch
+numpy
+matplotlib
+torchvision
+scipy
+pillow
+pyyaml
+ultralytics
