@@ -1,5 +1,15 @@
 # 实验七　YOLOv3 红外小目标检测
 
+## 补充实验记录
+
+完整 YOLOv3 冻结特征层、训练三个输出层的测试 AP50 为 0.06626。轻量三尺度模型从头训练的测试 AP50 为 0.37469。两组均在真实 SIRST 数据上进行了参数更新。
+
+[查看补充实验的源码、结果与复现说明](supplement/)
+
+---
+
+# 初次实验
+
 ## 数据准备
 
 将 [SIRST](https://github.com/YimianDai/sirst) 解压到 _sirst/sirst-master/，确认 images/images、masks/masks 和 idx_427 均存在。将 [YOLOv3](https://github.com/ultralytics/yolov3) 源码放入 _yolov3/yolov3-master/ 并安装其 requirements.txt。把 configs/yolov3_sirst.yaml 和 configs/hongwai.yaml 分别复制到该源码的 models/ 和 data/。绘图使用 Windows 黑体，其他系统请修改字体路径。
